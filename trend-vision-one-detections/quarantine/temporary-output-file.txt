@@ -1,0 +1,3 @@
+eventSubId:101 AND
+(objectFilePath: "*\\Windows\\Temp\\o_*" OR objectFilePath: "*\\NetworkService\\AppData\\Local\\Temp\\o_*") AND
+objectFilePath: /(?i)\\o_[a-z0-9]{6}\.txt$/

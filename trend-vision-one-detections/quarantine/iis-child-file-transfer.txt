@@ -1,0 +1,3 @@
+eventSubId:2 AND
+processFilePath: "*\\w3wp.exe" AND
+(objectFilePath: "*\\certutil.exe" OR objectFilePath: "*\\curl.exe" OR objectFilePath: "*\\bitsadmin.exe" OR objectFilePath: "*\\wget.exe")

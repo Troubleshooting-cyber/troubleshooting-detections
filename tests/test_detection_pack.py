@@ -1,3 +1,5 @@
+import fnmatch
+import json
 import re
 from pathlib import Path
 from uuid import UUID
@@ -8,7 +10,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = sorted((ROOT / "sigma-detection-rules").rglob("*.yml"))
-MODELS = ROOT / "trend-vision-one-detections"
+QUERIES = ROOT / "trend-vision-one-detections"
 
 
 def load_yaml(path: Path) -> dict:
@@ -44,8 +46,27 @@ def matches(detection: dict, event: dict[str, str]) -> bool:
     )
 
 
+
+def query_matches(query: str, event: dict[str, str]) -> bool:
+    """Approximate this pack's query grammar locally, without the TrendAI engine."""
+    for line in query.splitlines()[1:]:
+        clause = line.removesuffix(" AND").removeprefix("(").removesuffix(")")
+        terms = re.split(r" (?:AND|OR) ", clause)
+        results = []
+        for term in terms:
+            field, expression = term.split(": ", 1)
+            actual = event.get(field, "")
+            if expression.startswith("/"):
+                results.append(re.search(expression[1:-1], actual) is not None)
+            else:
+                results.append(fnmatch.fnmatchcase(actual.casefold(), json.loads(expression).casefold()))
+        if not (any(results) if " OR " in clause else all(results)):
+            return False
+    return True
+
+
 def test_inventory() -> None:
-    assert len(RULES) == len(list(MODELS.rglob("*.yml"))) == 10
+    assert len(RULES) == len(list(QUERIES.rglob("*.txt"))) == 10
     assert len({UUID(load_yaml(rule)["id"]) for rule in RULES}) == 10
     assert sum(rule.parent.name == "quarantine" for rule in RULES) == 4
 
@@ -54,20 +75,17 @@ def test_inventory() -> None:
 def test_yaml_and_synthetic_semantics(path: Path) -> None:
     rule = load_yaml(path)
     relative = path.relative_to(ROOT / "sigma-detection-rules")
-    model = load_yaml(MODELS / relative)
-    assert model["sigma_id"] == rule["id"]
-    assert model["status"] == (
-        "quarantined_untested" if path.parent.name == "quarantine" else "untested"
-    )
+    query = (QUERIES / relative.with_suffix(".txt")).read_text(encoding="utf-8")
+    assert rule["id"] in (QUERIES / "README.md").read_text(encoding="utf-8")
     assert rule["status"] == "experimental"
     assert rule["author"] and all(url.startswith("https://") for url in rule["references"])
     category = rule["logsource"]["category"]
     expected_events = {
-        "process_creation": ("TELEMETRY_PROCESS", "TELEMETRY_PROCESS_CREATE"),
-        "file_event": ("TELEMETRY_FILE", "TELEMETRY_FILE_CREATE"),
-        "registry_set": ("TELEMETRY_REGISTRY", "TELEMETRY_REGISTRY_SET"),
+        "process_creation": 2,
+        "file_event": 101,
+        "registry_set": 402,
     }
-    assert (model["event_type"], model["event_subtype"]) == expected_events[category]
+    assert query.startswith(f"eventSubId:{expected_events[category]} AND\n")
     parent = r"C:\test\w3wp.exe"
     shell = r"C:\test\cmd.exe"
     process_samples = {
@@ -96,7 +114,7 @@ def test_yaml_and_synthetic_semantics(path: Path) -> None:
         sigma_event = {"TargetObject": key + r"\WinHealthMonitor"}
         trend_event = {"objectRegistryKeyHandle": key, "objectRegistryValue": "WinHealthMonitor"}
 
-    for detection, event in [(rule["detection"], sigma_event), (model["predicates"], trend_event)]:
+    for detection, event in [(rule["detection"], sigma_event)]:
         assert matches(detection, event)
         used_fields = {
             expression.split("|")[0]
@@ -106,16 +124,25 @@ def test_yaml_and_synthetic_semantics(path: Path) -> None:
         for field in used_fields:
             assert not matches(detection, {**event, field: "unrelated"})
 
+    assert query_matches(query, trend_event)
+    for field in trend_event:
+        if f"{field}:" in query:
+            assert not query_matches(query, {**trend_event, field: "unrelated"})
+
 
 def test_output_redirection_requires_each_token() -> None:
     rule = load_yaml(ROOT / "sigma-detection-rules" / "temporary-output-redirection.yml")
-    model = load_yaml(MODELS / "temporary-output-redirection.yml")
+    query = (QUERIES / "temporary-output-redirection.txt").read_text(encoding="utf-8")
     for detection, parent_field, command_field in [
         (rule["detection"], "ParentImage", "CommandLine"),
-        (model["predicates"], "processFilePath", "objectCmd"),
     ]:
         command = r"echo test > C:\Temp\o_demo.txt"
         for token in (">", ".txt", r"\Temp\o_"):
             assert not matches(
                 detection, {parent_field: r"C:\test\w3wp.exe", command_field: command.replace(token, "")}
             )
+
+    for token in (">", ".txt", r"\Temp\o_"):
+        assert not query_matches(
+            query, {"processFilePath": r"C:\test\w3wp.exe", "objectCmd": command.replace(token, "")}
+        )

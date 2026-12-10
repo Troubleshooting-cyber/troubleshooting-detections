@@ -1,0 +1,3 @@
+eventSubId:101 AND
+processFilePath: "*\\w3wp.exe" AND
+(objectFilePath: "*.aspx" OR objectFilePath: "*.ashx" OR objectFilePath: "*.asmx")

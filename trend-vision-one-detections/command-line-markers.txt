@@ -1,0 +1,2 @@
+eventSubId:2 AND
+(objectCmd: "*NEMESIIS-CMD*" OR objectCmd: "*NEMESIIS-RCE*" OR objectCmd: "*NEMESIIS-END*")

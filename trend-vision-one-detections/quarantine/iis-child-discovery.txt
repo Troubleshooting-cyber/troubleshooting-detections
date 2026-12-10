@@ -1,0 +1,3 @@
+eventSubId:2 AND
+processFilePath: "*\\w3wp.exe" AND
+(objectFilePath: "*\\whoami.exe" OR objectFilePath: "*\\hostname.exe" OR objectFilePath: "*\\systeminfo.exe" OR objectFilePath: "*\\ipconfig.exe" OR objectFilePath: "*\\net.exe" OR objectFilePath: "*\\net1.exe" OR objectFilePath: "*\\nltest.exe" OR objectFilePath: "*\\netstat.exe" OR objectFilePath: "*\\tasklist.exe" OR objectFilePath: "*\\quser.exe" OR objectFilePath: "*\\arp.exe")

@@ -1,0 +1,3 @@
+eventSubId:2 AND
+processFilePath: "*\\w3wp.exe" AND
+(objectFilePath: "*\\powershell.exe" OR objectFilePath: "*\\pwsh.exe")

@@ -1,0 +1,3 @@
+eventSubId:402 AND
+objectRegistryKeyHandle: "*\\CurrentVersion\\Run" AND
+objectRegistryValue: "WinHealthMonitor"
