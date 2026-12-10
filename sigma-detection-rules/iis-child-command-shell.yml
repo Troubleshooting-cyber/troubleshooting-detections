@@ -1,0 +1,23 @@
+title: IIS Worker Process Spawning Command Shell
+id: 873c2df1-95c4-48b0-a6c4-3c33a2e8c002
+status: experimental
+description: Detects command shell execution directly from an IIS worker process.
+author: ChatGPT (original draft), OpenAI Codex (revision)
+references:
+    - https://www.n-able.com/blog/nemesiis-what-were-seeing-in-the-wild-what-we-did-and-are-doing-about-it
+    - https://www.bitdefender.com/en-us/blog/businessinsights/technical-advisory-nemesiis-rce-in-iis-and-aspnet-framework-cve-2026-142748
+date: 2026-12-10
+tags:
+    - attack.execution
+    - attack.t1059.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith: '\w3wp.exe'
+        Image|endswith: '\cmd.exe'
+    condition: selection
+falsepositives:
+    - Legitimate web applications executing system commands
+level: high

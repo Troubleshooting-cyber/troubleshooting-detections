@@ -1,0 +1,21 @@
+title: NemesIIS Campaign WinHealthMonitor Registry Persistence
+id: 873c2df1-95c4-48b0-a6c4-3c33a2e8c010
+status: experimental
+description: Detects a registry persistence artifact associated with a reported NemesIIS campaign.
+author: ChatGPT (original draft), OpenAI Codex (revision)
+references:
+    - https://www.n-able.com/blog/nemesiis-what-were-seeing-in-the-wild-what-we-did-and-are-doing-about-it
+date: 2026-12-10
+tags:
+    - attack.persistence
+    - attack.t1547.001
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection:
+        TargetObject|endswith: '\CurrentVersion\Run\WinHealthMonitor'
+    condition: selection
+falsepositives:
+    - Legitimate software using the same registry value
+level: high

@@ -1,0 +1,36 @@
+title: IIS Worker Spawning System Discovery Utilities
+id: 873c2df1-95c4-48b0-a6c4-3c33a2e8c004
+status: experimental
+description: 'Quarantined draft. Detects system and network discovery utilities spawned by IIS.'
+author: ChatGPT (original draft), OpenAI Codex (revision)
+references:
+    - https://www.n-able.com/blog/nemesiis-what-were-seeing-in-the-wild-what-we-did-and-are-doing-about-it
+date: 2026-12-10
+tags:
+    - attack.discovery
+    - attack.t1033
+    - attack.t1082
+    - attack.t1016
+    - attack.t1087
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        ParentImage|endswith: '\w3wp.exe'
+        Image|endswith:
+            - '\whoami.exe'
+            - '\hostname.exe'
+            - '\systeminfo.exe'
+            - '\ipconfig.exe'
+            - '\net.exe'
+            - '\net1.exe'
+            - '\nltest.exe'
+            - '\netstat.exe'
+            - '\tasklist.exe'
+            - '\quser.exe'
+            - '\arp.exe'
+    condition: selection
+falsepositives:
+    - Web-based system administration applications
+level: high

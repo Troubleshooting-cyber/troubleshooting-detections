@@ -1,0 +1,26 @@
+title: NemesIIS Exploitation Command Line Markers
+id: 873c2df1-95c4-48b0-a6c4-3c33a2e8c001
+status: experimental
+description: Detects three command-line markers reported in NemesIIS incident response.
+author: ChatGPT (original draft), OpenAI Codex (revision)
+references:
+    - https://www.n-able.com/blog/nemesiis-what-were-seeing-in-the-wild-what-we-did-and-are-doing-about-it
+    - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+date: 2026-12-10
+tags:
+    - attack.initial-access
+    - attack.t1190
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        CommandLine|contains:
+            - 'NEMESIIS-CMD'
+            - 'NEMESIIS-RCE'
+            - 'NEMESIIS-END'
+    condition: selection
+falsepositives:
+    - Authorized vulnerability testing
+    - Security research
+level: high

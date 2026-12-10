@@ -1,0 +1,19 @@
+sigma_id: '873c2df1-95c4-48b0-a6c4-3c33a2e8c001'
+title: 'NemesIIS Exploitation Command Line Markers'
+status: untested
+format: local_filter_design
+sensor: Endpoint Sensor
+event_type: TELEMETRY_PROCESS
+event_subtype: TELEMETRY_PROCESS_CREATE
+references:
+    - https://trendmicro.github.io/tm-v1-schema/pages/Endpoint/Endpoint%20Sensor
+    - https://docs.trendmicro.com/ja-jp/documentation/article/trend-vision-one-eventid-eventsubid-mapping
+    - https://www.n-able.com/blog/nemesiis-what-were-seeing-in-the-wild-what-we-did-and-are-doing-about-it
+notes: 'N-able observed three tool markers; security testing may also match.'
+predicates:
+    selection:
+        objectCmd|contains:
+            - 'NEMESIIS-CMD'
+            - 'NEMESIIS-RCE'
+            - 'NEMESIIS-END'
+    condition: selection

@@ -1,0 +1,21 @@
+sigma_id: '873c2df1-95c4-48b0-a6c4-3c33a2e8c006'
+title: 'NemesIIS Suspicious Command Output Redirection'
+status: untested
+format: local_filter_design
+sensor: Endpoint Sensor
+event_type: TELEMETRY_PROCESS
+event_subtype: TELEMETRY_PROCESS_CREATE
+references:
+    - https://trendmicro.github.io/tm-v1-schema/pages/Endpoint/Endpoint%20Sensor
+    - https://docs.trendmicro.com/ja-jp/documentation/article/trend-vision-one-eventid-eventsubid-mapping
+    - https://www.n-able.com/blog/nemesiis-what-were-seeing-in-the-wild-what-we-did-and-are-doing-about-it
+notes: 'Reported temporary output supports the heuristic. Three separate substrings can match unrelated tokens.'
+predicates:
+    selection_parent:
+        processFilePath|endswith: '\w3wp.exe'
+    selection_output:
+        objectCmd|contains|all:
+            - '\Temp\o_'
+            - '.txt'
+            - '>'
+    condition: selection_parent and selection_output

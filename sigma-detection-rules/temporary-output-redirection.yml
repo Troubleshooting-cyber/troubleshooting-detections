@@ -1,0 +1,26 @@
+title: NemesIIS Suspicious Command Output Redirection
+id: 873c2df1-95c4-48b0-a6c4-3c33a2e8c006
+status: experimental
+description: Detects suspicious temporary output redirection from an IIS child process.
+author: ChatGPT (original draft), OpenAI Codex (revision)
+references:
+    - https://www.n-able.com/blog/nemesiis-what-were-seeing-in-the-wild-what-we-did-and-are-doing-about-it
+date: 2026-12-10
+tags:
+    - attack.execution
+    - attack.t1059.003
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_parent:
+        ParentImage|endswith: '\w3wp.exe'
+    selection_output:
+        CommandLine|contains|all:
+            - '\Temp\o_'
+            - '.txt'
+            - '>'
+    condition: selection_parent and selection_output
+falsepositives:
+    - Legitimate application temporary output
+level: high

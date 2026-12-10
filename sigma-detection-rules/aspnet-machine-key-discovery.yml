@@ -1,0 +1,35 @@
+title: Suspicious ASP.NET Machine Key Discovery
+id: 873c2df1-95c4-48b0-a6c4-3c33a2e8c007
+status: experimental
+description: Detects potential discovery of ASP.NET cryptographic keys.
+author: ChatGPT (original draft), OpenAI Codex (revision)
+references:
+    - https://www.n-able.com/blog/nemesiis-what-were-seeing-in-the-wild-what-we-did-and-are-doing-about-it
+    - https://blackpointcyber.com/blog/nemesiis-exploitation-attempts-and-asp-net-machine-key-target/
+date: 2026-12-10
+tags:
+    - attack.credential-access
+    - attack.t1552.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_process:
+        Image|endswith:
+            - '\cmd.exe'
+            - '\powershell.exe'
+            - '\pwsh.exe'
+            - '\findstr.exe'
+            - '\reg.exe'
+    selection_key:
+        CommandLine|contains:
+            - 'machineKey'
+            - 'AutoGenKeys'
+            - 'validationKey'
+            - 'decryptionKey'
+    condition: selection_process and selection_key
+falsepositives:
+    - ASP.NET administration
+    - Application deployment
+    - Authorized security audits
+level: high

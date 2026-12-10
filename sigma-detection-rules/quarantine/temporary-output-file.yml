@@ -1,0 +1,25 @@
+title: Potential NemesIIS Temporary Output File Creation
+id: 873c2df1-95c4-48b0-a6c4-3c33a2e8c008
+status: experimental
+description: 'Quarantined draft. Detects temporary output files matching reported NemesIIS campaign artifacts.'
+author: ChatGPT (original draft), OpenAI Codex (revision)
+references:
+    - https://www.n-able.com/blog/nemesiis-what-were-seeing-in-the-wild-what-we-did-and-are-doing-about-it
+date: 2026-12-10
+tags:
+    - attack.execution
+    - attack.t1059.003
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_path:
+        TargetFilename|contains:
+            - '\Windows\Temp\o_'
+            - '\NetworkService\AppData\Local\Temp\o_'
+    selection_name:
+        TargetFilename|re: '(?i)\\o_[a-z0-9]{6}\.txt$'
+    condition: selection_path and selection_name
+falsepositives:
+    - Applications using similar temporary filenames
+level: high
