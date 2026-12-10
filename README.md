@@ -27,15 +27,4 @@ Direct-child rules miss descendants and alternate process names. Command-line ru
 
 ## Authorship and license provenance
 
-Jorge Espinosa García (Troubleshooting-cyber) directed the detection project, provided detection criteria, and reviewed the drafts. ChatGPT assisted with the original NemesIIS drafts, and OpenAI Codex assisted with drafting, revision, and local validation. The per-rule references credit the researchers for their observations. No third-party detection files were imported. Similar generic conditions can predate these drafts. The original rules, queries, native filters, documentation, and tests are distributed under the [MIT License](LICENSE). Referenced third-party materials retain their own terms. The [Sigma specification](https://github.com/SigmaHQ/sigma-specification) describes the format and does not assign a license to these drafts.
-
-## Local verification
-
-From the repository root, install the test dependencies and run the offline suite.
-
-```sh
-python -m pip install -r requirements-test.txt
-python -m pytest -q
-```
-
-The tests use synthetic Windows records to exercise matching logic, confirm that each rule has a query and a native YAML filter, and check links and event mappings. Tenant validation covers field population, query behavior, and whether Vision One accepts the native YAML.
+Jorge Espinosa García (Troubleshooting-cyber) directed the detection project, provided detection criteria, and reviewed the drafts. ChatGPT assisted with the original NemesIIS drafts, and OpenAI Codex assisted with drafting, revision, and local validation. The per-rule references credit the researchers for their observations. No third-party detection files were imported. Similar generic conditions can predate these drafts. The original rules, queries, native filters, and documentation are distributed under the [MIT License](LICENSE). Referenced third-party materials retain their own terms. The [Sigma specification](https://github.com/SigmaHQ/sigma-specification) describes the format and does not assign a license to these drafts.
