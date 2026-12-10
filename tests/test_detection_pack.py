@@ -76,7 +76,18 @@ def query_matches(query: str, event: dict[str, str | list[str]]) -> bool:
 def test_inventory() -> None:
     assert len(RULES) == len(list(QUERIES.rglob("*.txt"))) == 11
     assert len({UUID(load_yaml(rule)["id"]) for rule in RULES}) == 11
-    assert sum(rule.parent.name == "quarantine" for rule in RULES) == 4
+    assert all(rule.parent == SIGMA for rule in RULES)
+    assert all(query.parent == QUERIES for query in QUERIES.rglob("*.txt"))
+    assert {rule.stem for rule in RULES} == {
+        native.stem for native in (QUERIES / "custom-filters").glob("*.yml")
+    }
+
+
+@pytest.mark.parametrize("index", [ROOT / "README.md", SIGMA.parent / "README.md", QUERIES / "README.md"])
+def test_documentation_links_resolve(index: Path) -> None:
+    for target in re.findall(r"\]\(([^)]+)\)", index.read_text(encoding="utf-8")):
+        if not target.startswith("https://"):
+            assert (index.parent / target).exists(), (index, target)
 
 
 @pytest.mark.parametrize("path", RULES, ids=lambda path: path.stem)
@@ -128,13 +139,13 @@ def test_yaml_and_synthetic_semantics(path: Path) -> None:
     parent = r"C:\test\w3wp.exe"
     shell = r"C:\test\cmd.exe"
     process_samples = {
-        "command-line-markers": (shell, "echo NEMESIIS-END"),
-        "iis-child-command-shell": (shell, ""),
-        "iis-child-powershell": (r"C:\test\PowerShell.exe", ""),
-        "iis-child-discovery": (r"C:\test\whoami.exe", ""),
-        "iis-child-file-transfer": (r"C:\test\certutil.exe", ""),
-        "temporary-output-redirection": (shell, r"echo test > C:\Temp\o_demo.txt"),
-        "aspnet-machine-key-discovery": (shell, "echo machineKey"),
+        "nemesiis-command-line-markers": (shell, "echo NEMESIIS-END"),
+        "iis-worker-launches-cmd": (shell, ""),
+        "iis-worker-launches-powershell": (r"C:\test\PowerShell.exe", ""),
+        "iis-worker-launches-discovery-tools": (r"C:\test\whoami.exe", ""),
+        "iis-worker-launches-file-transfer-tools": (r"C:\test\certutil.exe", ""),
+        "iis-worker-redirects-command-output": (shell, r"echo test > C:\Temp\o_demo.txt"),
+        "aspnet-machine-key-search": (shell, "echo machineKey"),
     }
     if category == "process_creation":
         image, command = process_samples[path.stem]
@@ -143,7 +154,7 @@ def test_yaml_and_synthetic_semantics(path: Path) -> None:
     elif category == "file_event":
         target = (
             r"C:\Windows\Temp\o_abc123.txt"
-            if path.stem == "temporary-output-file"
+            if path.stem == "nemesiis-pattern-temp-output-file-created"
             else r"C:\test\sample.aspx"
         )
         sigma_event = {"Image": parent, "TargetFilename": target}
@@ -170,8 +181,8 @@ def test_yaml_and_synthetic_semantics(path: Path) -> None:
 
 
 def test_output_redirection_requires_each_token() -> None:
-    rule = load_yaml(SIGMA / "temporary-output-redirection.yml")
-    query = (QUERIES / "temporary-output-redirection.txt").read_text(encoding="utf-8")
+    rule = load_yaml(SIGMA / "iis-worker-redirects-command-output.yml")
+    query = (QUERIES / "iis-worker-redirects-command-output.txt").read_text(encoding="utf-8")
     for detection, parent_field, command_field in [
         (rule["detection"], "ParentImage", "CommandLine"),
     ]:
@@ -185,3 +196,51 @@ def test_output_redirection_requires_each_token() -> None:
         assert not query_matches(
             query, {"processFilePath": r"C:\test\w3wp.exe", "objectCmd": command.replace(token, "")}
         )
+
+@pytest.mark.parametrize("query_path", sorted(QUERIES.glob("*.txt")), ids=lambda path: path.stem)
+def test_native_filter_preserves_query_clauses(query_path: Path) -> None:
+    native = query_path.parent / "custom-filters" / query_path.with_suffix(".yml").name
+    header = native.read_text(encoding="utf-8").splitlines()[0]
+    assert (native.parent / header.removeprefix("# Sigma source: ")).resolve() == (
+        SIGMA / query_path.with_suffix(".yml").name
+    ).resolve()
+    model = load_yaml(native)
+    assert model["taxonomy"] == "tm-v1"
+    selectors = model["detection"].copy()
+    condition = selectors.pop("condition")
+    assert len(selectors) <= 19
+    assert condition.split(" and ") == list(selectors)
+    subtype = selectors.pop("event_scope")["eventSubId"]
+    expected_families = {
+        "TELEMETRY_PROCESS_CREATE": "TELEMETRY_PROCESS",
+        "TELEMETRY_FILE_CREATE": "TELEMETRY_FILE",
+        "TELEMETRY_REGISTRY_SET": "TELEMETRY_REGISTRY",
+    }
+    assert model["logsource"] == {
+        "category": "ENDPOINT_ACTIVITY",
+        "product": "windows",
+        "definition": expected_families[subtype],
+    }
+    codes = {"TELEMETRY_PROCESS_CREATE": 2, "TELEMETRY_FILE_CREATE": 101, "TELEMETRY_REGISTRY_SET": 402}
+    query_lines = query_path.read_text(encoding="utf-8").splitlines()
+    assert query_lines[0] == f"eventSubId:{codes[subtype]} AND"
+
+    translated = []
+    for selector in selectors.values():
+        ((field, value),) = selector.items()
+        if field.endswith("|re"):
+            translated.append(f"{field.removesuffix('|re')}: /{value}/")
+            continue
+        values = value if isinstance(value, list) else [value]
+        terms = [
+            f"{field}: {json.dumps(item.removeprefix('*').removesuffix('*') if field == 'tags' else item.replace(chr(92) * 2, chr(92)))}"
+            for item in values
+        ]
+        translated.append(f"({' OR '.join(terms)})" if isinstance(value, list) else terms[0])
+        if field == "tags":
+            assert value.startswith("*") and value.endswith("*")
+            assert model["title"].startswith("Review -")
+    original = " AND ".join(line.removesuffix(" AND") for line in query_lines[1:])
+    if query_path.stem == "iis-worker-redirects-command-output":
+        original = original.replace("(", "").replace(")", "")
+    assert " AND ".join(translated) == original
