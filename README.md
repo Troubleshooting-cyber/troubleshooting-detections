@@ -27,7 +27,7 @@ Direct-child rules miss descendants and alternate process names. Command-line ru
 
 ## Authorship and license provenance
 
-Jorge Espinosa García (Troubleshooting-cyber) directed the detection project, provided detection criteria, and reviewed the drafts. ChatGPT assisted with the original NemesIIS drafts, and OpenAI Codex assisted with drafting, revision, and local validation. The per-rule references credit the researchers for their observations. No third-party detection files were imported. Similar generic conditions can predate these drafts. No redistribution license has been selected for the pack. The [Sigma specification](https://github.com/SigmaHQ/sigma-specification) describes the format and does not assign a license to these drafts.
+Jorge Espinosa García (Troubleshooting-cyber) directed the detection project, provided detection criteria, and reviewed the drafts. ChatGPT assisted with the original NemesIIS drafts, and OpenAI Codex assisted with drafting, revision, and local validation. The per-rule references credit the researchers for their observations. No third-party detection files were imported. Similar generic conditions can predate these drafts. The original rules, queries, native filters, documentation, and tests are distributed under the [MIT License](LICENSE). Referenced third-party materials retain their own terms. The [Sigma specification](https://github.com/SigmaHQ/sigma-specification) describes the format and does not assign a license to these drafts.
 
 ## Local verification
 
