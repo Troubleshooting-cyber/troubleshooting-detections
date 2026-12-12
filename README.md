@@ -1,5 +1,9 @@
 # Troubleshooting Detections
 
+- [Sigma detection index](sigma-detection-rules/README.md) and [Trend Vision One index](trend-vision-one-detections/README.md) include [CVE-2026-105519](trend-vision-one-detections/iis-cve-2026-105519/README.md) and [IIS2Bleed (CVE-2026-145705)](trend-vision-one-detections/iis2bleed-cve-2026-145705/README.md).
+
+## NemesIIS
+
 NemesIIS (CVE-2026-142748) is an IIS/ASP.NET vulnerability. This pack covers selected endpoint behaviors and artifacts from incident reports. An alert is a lead for correlation with IIS logs and host investigation. These rules do not identify HTTP exploitation attempts or establish causality.
 
 - [Sigma detection rules](sigma-detection-rules/nemesiis-cve-2026-142748) contain fourteen experimental rules, four of which have limited campaign evidence.
