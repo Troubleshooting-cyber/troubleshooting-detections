@@ -2,11 +2,13 @@
 
 - [Sigma detection index](sigma-detection-rules/README.md) and [Trend Vision One index](trend-vision-one-detections/README.md) include [CVE-2026-105519](trend-vision-one-detections/iis-cve-2026-105519/README.md) and [IIS2Bleed (CVE-2026-145705)](trend-vision-one-detections/iis2bleed-cve-2026-145705/README.md).
 
+[IIS rule audit and model settings](IIS-AUDIT.md)
+
 ## NemesIIS
 
 NemesIIS (CVE-2026-142748) is an IIS/ASP.NET vulnerability. This pack covers selected endpoint behaviors and artifacts from incident reports. An alert is a lead for correlation with IIS logs and host investigation. These rules do not identify HTTP exploitation attempts or establish causality.
 
-- [Sigma detection rules](sigma-detection-rules/nemesiis-cve-2026-142748) contain fourteen experimental rules, four of which have limited campaign evidence.
+- [Sigma detection rules](sigma-detection-rules/nemesiis-cve-2026-142748) contain sixteen experimental rules, including two focused follow-up hunts.
 - [Trend Vision One index](trend-vision-one-detections/nemesiis-cve-2026-142748/README.md) links each Sigma rule to a pasteable query and a native `tm-v1` custom filter. The revised filters await validation in a Vision One tenant.
 - [TrendAI commercial Endpoint Sensor schema](https://trendmicro.github.io/tm-v1-schema/pages/Endpoint/Endpoint%20Sensor) and [event mapping](https://docs.trendmicro.com/ja-jp/documentation/article/trend-vision-one-eventid-eventsubid-mapping) document fields and event types. Parent-to-subject mapping assumes the creator populates subject fields in process creation records. Validate this relationship, available fields, modifier support, path representation and case handling before deployment.
 - [Microsoft advisory](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748) and [N-able incident observations](https://www.n-able.com/blog/nemesiis-what-were-seeing-in-the-wild-what-we-did-and-are-doing-about-it) establish the CVE context and source attribution.
@@ -15,6 +17,8 @@ NemesIIS (CVE-2026-142748) is an IIS/ASP.NET vulnerability. This pack covers sel
 
 | Rule | Evidence status | Scope |
 | --- | --- | --- |
+| [IIS Command Shell Discovery With Temporary Output](sigma-detection-rules/nemesiis-cve-2026-142748/iis-cmd-discovery-with-output.yml) | Experimental | Discovery arguments with the reported temporary-output pattern. |
+| [IIS Child References Configuration and Connection Strings](sigma-detection-rules/nemesiis-cve-2026-142748/iis-config-secret-search.yml) | Experimental | Configuration and connection string references in one IIS child command line. |
 | [nemesiis-command-line-markers](sigma-detection-rules/nemesiis-cve-2026-142748/nemesiis-command-line-markers.yml) | Experimental | N-able observed three tool markers; security testing may also match. |
 | [iis-worker-launches-cmd](sigma-detection-rules/nemesiis-cve-2026-142748/iis-worker-launches-cmd.yml) | Experimental | Direct IIS-to-cmd relationship reported by N-able; normal application execution is possible. |
 | [iis-worker-launches-powershell](sigma-detection-rules/nemesiis-cve-2026-142748/iis-worker-launches-powershell.yml) | Experimental | Direct IIS-to-Windows PowerShell is reported; PowerShell 7 is a behavior-based extension. |
