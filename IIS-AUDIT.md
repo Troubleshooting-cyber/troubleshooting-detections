@@ -42,4 +42,4 @@ For the configuration search, use the same settings only after an application-ow
 
 ## Validation scope
 
-Static checks covered rule IDs, query literals, event subtype mapping and native source links. Offline synthetic W3C results are documented in the [IIS2Bleed guide](trend-vision-one-detections/iis2bleed-cve-2026-145705/README.md). Live field mapping, parser acceptance, Sigma backend conversion, model import, alert delivery and production false-positive rates remain unverified. These recipes are console settings. Native YAML files describe individual filters.
+Static checks covered rule IDs, query literals, event subtype mapping and native source links. Offline synthetic W3C results are documented in the [IIS2Bleed guide](trend-vision-one-detections/iis2bleed-cve-2026-145705/README.md). [Explorer validation](trend-vision-one-detections/README.md) covered the 17 endpoint searches and a positive process mapping control. Sigma backend conversion, field mapping for W3C, filter import, alert delivery and production false-positive rates remain unverified. These recipes are console settings. Native YAML files describe individual filters.
