@@ -8,7 +8,7 @@
 
 NemesIIS (CVE-2026-142748) is an IIS/ASP.NET vulnerability. This pack covers selected endpoint behaviors and artifacts from incident reports. An alert is a lead for correlation with IIS logs and host investigation. These rules do not identify HTTP exploitation attempts or establish causality.
 
-- [Sigma detection rules](sigma-detection-rules/nemesiis-cve-2026-142748) contain sixteen experimental rules, including two focused follow-up hunts.
+- [Sigma detection rules](sigma-detection-rules/nemesiis-cve-2026-142748) contain seventeen experimental rules, including two focused follow-up hunts.
 - [Trend Vision One index](trend-vision-one-detections/nemesiis-cve-2026-142748/README.md) links each Sigma rule to a pasteable query and a native `tm-v1` custom filter. The revised filters await validation in a Vision One tenant.
 - [TrendAI commercial Endpoint Sensor schema](https://trendmicro.github.io/tm-v1-schema/pages/Endpoint/Endpoint%20Sensor) and [event mapping](https://docs.trendmicro.com/ja-jp/documentation/article/trend-vision-one-eventid-eventsubid-mapping) document fields and event types. Parent-to-subject mapping assumes the creator populates subject fields in process creation records. Validate this relationship, available fields, modifier support, path representation and case handling before deployment.
 - [Microsoft advisory](https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748) and [N-able incident observations](https://www.n-able.com/blog/nemesiis-what-were-seeing-in-the-wild-what-we-did-and-are-doing-about-it) establish the CVE context and source attribution.
@@ -33,6 +33,7 @@ NemesIIS (CVE-2026-142748) is an IIS/ASP.NET vulnerability. This pack covers sel
 | [IIS Worker Launches SQL Server PowerShell](sigma-detection-rules/nemesiis-cve-2026-142748/iis-worker-launches-sqlps.yml) | Experimental | Direct IIS execution of the SQL PowerShell host was reported during NemesIIS activity. The same loader also appeared on SQL servers outside this campaign. |
 | [Service Host Lookalike Executed From Windows Temp](sigma-detection-rules/nemesiis-cve-2026-142748/windows-temp-service-host-execution.yml) | Experimental | Execution from the reported staging path indicates possible masquerading. This host-wide rule can also match unrelated malware and misses files that were only downloaded. |
 | [PowerShell With Reported Encoded Stager Switch Sequence](sigma-detection-rules/nemesiis-cve-2026-142748/powershell-encoded-stager-switch-sequence.yml) | Experimental | Matches the ordered abbreviated switches reported in the mass campaign. Reordering switches or changing spacing can bypass the literal match. Inspect ancestry to establish IIS context. |
+| [Sorry Ransomware Staging Project File Creation](sigma-detection-rules/nemesiis-cve-2026-142748/sorry-ransomware-staging-project-file-creation.yml) | Experimental | Matches the reported staging file. A hit does not establish initial access or encryption. |
 
 Direct-child rules miss descendants and alternate process names. Command-line rules depend on complete captured arguments. File and registry rules depend on sensor coverage and field population. IIS access logs, network events and script content are outside this pack's coverage.
 
